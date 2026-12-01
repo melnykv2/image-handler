@@ -1,0 +1,43 @@
+# --- Terraform / Terragrunt ---
+# Downloaded providers and modules: large, re-downloadable
+.terraform/
+.terragrunt-cache/
+# State can contain secrets; it will live in S3, never in git
+*.tfstate
+*.tfstate.*
+# Saved plans can contain secrets too
+*.tfplan
+tfplan*
+# Crash logs Terraform writes on panic
+crash.log
+crash.*.log
+# NOTE: .terraform.lock.hcl is intentionally NOT ignored, because it must be committed
+
+# --- Local secrets / personal settings ---
+.env
+.env.*
+*.auto.tfvars
+.claude/settings.local.json
+
+# --- Node.js (image-handler) ---
+node_modules/
+dist/
+coverage/
+*.zip
+
+# --- Python (upload-api, processor) ---
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+
+# --- OS / editors ---
+.DS_Store
+.idea/
+.vscode/
+
+04-serverless-image-handler.docx
+IMPLEMENTATION_PLAN.md
+REQUIREMENTS_CHECKLIST.md
+Task_requirements.docx

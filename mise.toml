@@ -1,0 +1,8 @@
+[tools]
+terraform = "1.17.2"
+terragrunt = "1.2.3"
+node = "24.23.0"
+python = "3.13.18"
+tflint = "0.66.0"
+trivy = "0.76.2"
+terraform-docs = "0.25.1"
