@@ -8,3 +8,9 @@ resource "aws_acm_certificate" "this" {
     create_before_destroy = true
   }
 }
+
+resource "aws_acm_certificate_validation" "this" {
+  provider = aws.us_east_1
+
+  certificate_arn = aws_acm_certificate.this.arn
+}
