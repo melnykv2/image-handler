@@ -1,5 +1,7 @@
 locals {
-  environment                        = "dev"
-  force_destroy                      = true
-  noncurrent_version_expiration_days = 7
+  environment                          = "dev"
+  force_destroy                        = true
+  noncurrent_version_expiration_days   = 7
+  dynamodb_pitr_enabled                = false
+  dynamodb_deletion_protection_enabled = false
 }
