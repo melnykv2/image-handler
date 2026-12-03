@@ -1,6 +1,6 @@
 output "certificate_arn" {
   description = "ARN of the ACM certificate"
-  value       = aws_acm_certificate.this.arn
+  value       = aws_acm_certificate_validation.this.certificate_arn
 }
 
 output "validation_records" {
@@ -12,9 +12,4 @@ output "validation_records" {
       value = o.resource_record_value
     }
   }
-}
-
-output "certificate_validation_arn" {
-  description = "ARN of the ACM certificate validation"
-  value       = aws_acm_certificate_validation.this.certificate_arn
 }
