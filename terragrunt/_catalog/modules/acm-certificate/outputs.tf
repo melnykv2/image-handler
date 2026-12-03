@@ -14,7 +14,7 @@ output "validation_records" {
   }
 }
 
-output "ACM certificate validation ARN" {
+output "certificate_validation_arn" {
   description = "ARN of the ACM certificate validation"
-  value = aws_acm_certificate_validation.this.certificate_arn
+  value       = aws_acm_certificate_validation.this.certificate_arn
 }
