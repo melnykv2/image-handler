@@ -6,4 +6,7 @@ locals {
   dynamodb_deletion_protection_enabled = false
   log_retention_days                   = 7
   processor_reserved_concurrency       = 5
+  image_handler_enable_signature       = "No"
+  image_handler_reserved_concurrency   = 5
+  secret_recovery_window_days          = 0
 }
