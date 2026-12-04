@@ -4,4 +4,6 @@ locals {
   noncurrent_version_expiration_days   = 7
   dynamodb_pitr_enabled                = false
   dynamodb_deletion_protection_enabled = false
+  log_retention_days                   = 7
+  processor_reserved_concurrency       = 5
 }
