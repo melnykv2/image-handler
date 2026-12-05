@@ -11,4 +11,5 @@ locals {
   secret_recovery_window_days          = 7
   apigw_throttling_rate_limit          = 50
   apigw_throttling_burst_limit         = 100
+  cf_logs_expiration_days              = 90
 }
