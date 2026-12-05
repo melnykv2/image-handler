@@ -9,4 +9,6 @@ locals {
   image_handler_enable_signature       = "Yes"
   image_handler_reserved_concurrency   = 20
   secret_recovery_window_days          = 7
+  apigw_throttling_rate_limit          = 50
+  apigw_throttling_burst_limit         = 100
 }
