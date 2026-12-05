@@ -3,11 +3,13 @@ terraform {
 }
 
 locals {
-  env = read_terragrunt_config(find_in_parent_folders("env.hcl")).locals
+  env        = read_terragrunt_config(find_in_parent_folders("env.hcl")).locals
+  account_id = get_aws_account_id()
+  bucket     = "image-handler-cf-logs-${local.env.environment}-${local.account_id}"
 }
 
 inputs = {
-  bucket        = "image-handler-cf-logs-${local.env.environment}-${get_aws_account_id()}"
+  bucket        = local.bucket
   force_destroy = local.env.force_destroy
 
   control_object_ownership = true
@@ -35,4 +37,27 @@ inputs = {
       abort_incomplete_multipart_upload_days = 1
     },
   ]
+
+  attach_policy = true
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "AllowCloudFrontLogDelivery"
+        Effect    = "Allow"
+        Principal = { Service = "delivery.logs.amazonaws.com" }
+        Action    = "s3:PutObject"
+        Resource  = "arn:aws:s3:::${local.bucket}/cloudfront/*"
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = local.account_id
+            "s3:x-amz-acl"      = "bucket-owner-full-control"
+          }
+          ArnLike = {
+            "aws:SourceArn" = "arn:aws:logs:us-east-1:${local.account_id}:delivery-source:image-handler-${local.env.environment}-cf-access"
+          }
+        }
+      }
+    ]
+  })
 }
