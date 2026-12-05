@@ -12,4 +12,5 @@ locals {
   apigw_throttling_rate_limit          = 50
   apigw_throttling_burst_limit         = 100
   cf_logs_expiration_days              = 90
+  cf_domain                            = "img.vadymthebest.com"
 }
