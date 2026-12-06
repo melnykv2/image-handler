@@ -14,4 +14,6 @@ locals {
   cf_logs_expiration_days              = 30
   cf_domain                            = "img-dev.vadymthebest.com"
   upload_api_reserved_concurrency      = 5
+  upload_apigw_throttling_rate_limit   = 2
+  upload_apigw_throttling_burst_limit  = 5
 }
