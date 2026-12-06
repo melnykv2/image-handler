@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: infra-pr-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   lint:
@@ -47,3 +47,62 @@ jobs:
 
       - name: Trivy
         run: trivy config --severity HIGH,CRITICAL --exit-code 1 --ignorefile .trivyignore terragrunt/_catalog
+
+  plan:
+    needs: lint
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    env:
+      TG_PROVIDER_CACHE: "true"
+    defaults:
+      run:
+        shell: bash
+        working-directory: terragrunt
+    steps:
+      - name: Check out the code with full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install the pinned tools from mise.toml
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - name: Log in to AWS with OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Validate the affected units
+        run: terragrunt run --all --filter "[origin/main...HEAD]" --non-interactive --no-color -- validate -no-color
+
+      - name: Plan the affected units
+        run: |
+            terragrunt run --all --filter "[origin/main...HEAD]" --non-interactive --no-color \
+              --log-level warn --log-custom-format '%prefix(suffix=": ")%msg(path=relative)' \
+              -- plan -no-color 2>&1 \
+              | grep -vE 'Refreshing state|Reading\.\.\.|Read complete|state lock' \
+              | tee plan.txt
+
+      - name: Post the plan as a PR comment
+        if: always() && hashFiles('terragrunt/plan.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+            {
+              echo '## Terragrunt plan'
+              echo '<details><summary>Show the plan</summary>'
+              echo
+              echo '```'
+              head -c 60000 plan.txt
+              echo
+              echo '```'
+              echo '</details>'
+            } > comment.md
+            gh pr comment "$PR_NUMBER" --body-file comment.md --edit-last --create-if-none
