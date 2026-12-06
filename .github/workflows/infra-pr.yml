@@ -1,0 +1,49 @@
+name: infra-pr
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "terragrunt/**"
+      - ".github/workflows/infra-pr.yml"
+      - "mise.toml"
+      - ".tflint.hcl"
+      - ".trivyignore"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the pinned tools from mise.toml
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - name: Terraform format
+        run: terraform fmt -check -diff -recursive terragrunt/_catalog
+
+      - name: Terragrunt format
+        working-directory: terragrunt
+        run: terragrunt hcl fmt --check --diff
+
+      - name: TFLint
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+            tflint --init
+            for module in terragrunt/_catalog/modules/*/; do
+              echo "== $module"
+              tflint --config="$PWD/.tflint.hcl" --chdir="$module"
+            done
+
+      - name: Trivy
+        run: trivy config --severity HIGH,CRITICAL --exit-code 1 --ignorefile .trivyignore terragrunt/_catalog
