@@ -3,8 +3,7 @@ terraform {
 }
 
 locals {
-  env  = read_terragrunt_config(find_in_parent_folders("env.hcl")).locals
-  root = dirname(find_in_parent_folders("root.hcl"))
+  env = read_terragrunt_config(find_in_parent_folders("env.hcl")).locals
 }
 
 dependency "s3_images" {
@@ -28,6 +27,18 @@ dependency "signing_secret" {
   mock_outputs_allowed_terraform_commands = ["validate", "plan"]
 }
 
+dependency "lambda_placeholders" {
+  config_path = "${get_terragrunt_dir()}/../../../bootstrap/lambda-placeholders"
+
+  mock_outputs = {
+    packages = {
+      python = { bucket = "mock-bucket", key = "placeholders/python.zip" }
+      nodejs = { bucket = "mock-bucket", key = "placeholders/nodejs.zip" }
+    }
+  }
+  mock_outputs_allowed_terraform_commands = ["validate", "plan"]
+}
+
 inputs = {
   function_name = "image-handler-${local.env.environment}"
   description   = "Dynamic image transformation behind API Gateway"
@@ -38,7 +49,8 @@ inputs = {
   memory_size   = 1024
   timeout       = 29
 
-  source_path             = ["${local.root}/_catalog/placeholders/nodejs"]
+  create_package          = false
+  s3_existing_package     = dependency.lambda_placeholders.outputs.packages.nodejs
   ignore_source_code_hash = true
 
   logging_log_format                = "JSON"
