@@ -1,6 +1,6 @@
 resource "aws_api_gateway_rest_api" "this" {
   name               = var.name
-  binary_media_types = ["*/*"]
+  binary_media_types = var.binary_media_types
   api_key_source     = "HEADER"
 
   endpoint_configuration {
@@ -17,7 +17,7 @@ resource "aws_api_gateway_resource" "proxy" {
 resource "aws_api_gateway_method" "proxy_get" {
   rest_api_id      = aws_api_gateway_rest_api.this.id
   resource_id      = aws_api_gateway_resource.proxy.id
-  http_method      = "GET"
+  http_method      = var.http_method
   authorization    = "NONE"
   api_key_required = true
 }
@@ -36,7 +36,7 @@ resource "aws_lambda_permission" "apigw" {
   action        = "lambda:InvokeFunction"
   function_name = var.lambda_function_name
   principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_api_gateway_rest_api.this.execution_arn}/*/GET/*"
+  source_arn    = "${aws_api_gateway_rest_api.this.execution_arn}/*/${var.http_method}/*"
 }
 
 resource "aws_cloudwatch_log_group" "access" {
@@ -107,7 +107,7 @@ resource "aws_api_gateway_method_settings" "all" {
 }
 
 resource "aws_api_gateway_api_key" "cloudfront" {
-  name    = "${var.name}-cloudfront"
+  name    = coalesce(var.api_key_name, "${var.name}-cloudfront")
   enabled = true
 }
 
