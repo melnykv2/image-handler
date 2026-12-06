@@ -67,3 +67,11 @@ def test_invalid_requests_return_400(body):
     response = app.handler(make_event(body), None)
     assert response["statusCode"] == 400
     assert "error" in json.loads(response["body"])
+
+
+def test_presigned_post_uses_sigv4():
+    response = app.handler(make_event({"content_type": "image/jpeg"}), None)
+    fields = json.loads(response["body"])["fields"]
+
+    assert fields["x-amz-algorithm"] == "AWS4-HMAC-SHA256"
+    assert "signature" not in fields

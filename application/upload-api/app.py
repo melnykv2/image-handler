@@ -4,6 +4,7 @@ import os
 import uuid
 
 import boto3
+from botocore.config import Config
 
 ALLOWED_TYPES = {
     "image/jpeg": "jpg",
@@ -16,7 +17,7 @@ MAX_BYTES = int(os.environ.get("MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
 EXPIRES_IN = int(os.environ.get("URL_EXPIRES_SECONDS", "300"))
 UPLOADS_PREFIX = os.environ.get("UPLOADS_PREFIX", "uploads/")
 
-s3 = boto3.client("s3")
+s3 = boto3.client("s3", config=Config(signature_version="s3v4"))
 
 
 def _response(status, body):
