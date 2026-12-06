@@ -3,8 +3,7 @@ terraform {
 }
 
 locals {
-  env  = read_terragrunt_config(find_in_parent_folders("env.hcl")).locals
-  root = dirname(find_in_parent_folders("root.hcl"))
+  env = read_terragrunt_config(find_in_parent_folders("env.hcl")).locals
 }
 
 dependency "s3_images" {
@@ -13,6 +12,18 @@ dependency "s3_images" {
   mock_outputs = {
     s3_bucket_id  = "mock-bucket"
     s3_bucket_arn = "arn:aws:s3:::mock-bucket"
+  }
+  mock_outputs_allowed_terraform_commands = ["validate", "plan"]
+}
+
+dependency "lambda_placeholders" {
+  config_path = "${get_terragrunt_dir()}/../../../bootstrap/lambda-placeholders"
+
+  mock_outputs = {
+    packages = {
+      python = { bucket = "mock-bucket", key = "placeholders/python.zip" }
+      nodejs = { bucket = "mock-bucket", key = "placeholders/nodejs.zip" }
+    }
   }
   mock_outputs_allowed_terraform_commands = ["validate", "plan"]
 }
@@ -27,7 +38,8 @@ inputs = {
   memory_size   = 128
   timeout       = 10
 
-  source_path             = ["${local.root}/_catalog/placeholders/python"]
+  create_package          = false
+  s3_existing_package     = dependency.lambda_placeholders.outputs.packages.python
   ignore_source_code_hash = true
 
   logging_log_format                = "JSON"

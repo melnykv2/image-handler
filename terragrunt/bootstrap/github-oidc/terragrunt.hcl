@@ -7,6 +7,6 @@ terraform {
 }
 
 inputs = {
-  github_repo       = "melnykv2/image-handler"
+  github_repo       = "melnykv2@163481573/image-handler@1479273959"
   state_bucket_name = "image-handler-tfstate-902655104785"
 }
