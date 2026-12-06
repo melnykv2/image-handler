@@ -62,6 +62,7 @@ inputs = {
     TABLE_NAME       = dependency.dynamodb_images.outputs.dynamodb_table_id
     UPLOADS_PREFIX   = "uploads/"
     ORIGINALS_PREFIX = "originals/"
+    MAX_UPLOAD_BYTES = "10485760"
   }
 
   attach_policy_statements = true
@@ -93,6 +94,18 @@ inputs = {
       effect    = "Allow"
       actions   = ["dynamodb:PutItem"]
       resources = [dependency.dynamodb_images.outputs.dynamodb_table_arn]
+    }
+    s3_list_uploads = {
+      effect    = "Allow"
+      actions   = ["s3:ListBucket"]
+      resources = [dependency.s3_images.outputs.s3_bucket_arn]
+      condition = {
+        prefix_uploads = {
+          test     = "StringLike"
+          variable = "s3:prefix"
+          values   = ["uploads/*"]
+        }
+      }
     }
   }
 
