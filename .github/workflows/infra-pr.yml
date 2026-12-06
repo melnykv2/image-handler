@@ -78,8 +78,8 @@ jobs:
           role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
 
-      - name: Validate the affected units
-        run: terragrunt run --all --filter "[origin/main...HEAD]" --non-interactive --no-color -- validate -no-color
+      - name: Validate all units
+        run: terragrunt run --all --non-interactive --no-color --log-level warn -- validate -no-color
 
       - name: Plan the affected units
         run: |
