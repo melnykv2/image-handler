@@ -1,0 +1,31 @@
+name: infra-apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "terragrunt/**"
+      - ".github/workflows/infra-apply.yml"
+      - ".github/workflows/terragrunt-apply.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dev:
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/terragrunt-apply.yml
+    with:
+      environment: dev
+
+  prod:
+    needs: dev
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/terragrunt-apply.yml
+    with:
+      environment: prod
