@@ -16,4 +16,5 @@ locals {
   upload_api_reserved_concurrency      = 5
   upload_apigw_throttling_rate_limit   = 2
   upload_apigw_throttling_burst_limit  = 5
+  codedeploy_config                    = "CodeDeployDefault.LambdaAllAtOnce"
 }

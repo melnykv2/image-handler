@@ -16,4 +16,5 @@ locals {
   upload_api_reserved_concurrency      = 10
   upload_apigw_throttling_rate_limit   = 10
   upload_apigw_throttling_burst_limit  = 20
+  codedeploy_config                    = "CodeDeployDefault.LambdaCanary10Percent5Minutes"
 }
