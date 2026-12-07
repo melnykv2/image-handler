@@ -31,14 +31,6 @@ resource "aws_api_gateway_integration" "proxy_get" {
   uri                     = var.lambda_invoke_arn
 }
 
-resource "aws_lambda_permission" "apigw" {
-  statement_id  = "AllowAPIGatewayInvoke"
-  action        = "lambda:InvokeFunction"
-  function_name = var.lambda_function_name
-  principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_api_gateway_rest_api.this.execution_arn}/*/${var.http_method}/*"
-}
-
 resource "aws_cloudwatch_log_group" "access" {
   name              = "/aws/apigateway/${var.name}/access"
   retention_in_days = var.log_retention_days
@@ -129,4 +121,17 @@ resource "aws_api_gateway_usage_plan_key" "cloudfront" {
   key_id        = aws_api_gateway_api_key.cloudfront.id
   key_type      = "API_KEY"
   usage_plan_id = aws_api_gateway_usage_plan.cloudfront.id
+}
+
+resource "aws_lambda_permission" "apigw" {
+  statement_id  = "AllowAPIGatewayInvoke"
+  action        = "lambda:InvokeFunction"
+  function_name = var.lambda_function_name
+  qualifier     = var.lambda_alias_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_api_gateway_rest_api.this.execution_arn}/*/${var.http_method}/*"
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }

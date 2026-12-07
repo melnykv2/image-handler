@@ -121,16 +121,4 @@ inputs = {
       }
     }
   }
-
-  event_source_mapping = {
-    upload_queue = {
-      event_source_arn        = dependency.upload_queue.outputs.queue_arn
-      batch_size              = 10
-      function_response_types = ["ReportBatchItemFailures"]
-
-      scaling_config = {
-        maximum_concurrency = local.env.processor_reserved_concurrency
-      }
-    }
-  }
 }

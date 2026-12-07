@@ -66,3 +66,8 @@ variable "api_key_name" {
   type        = string
   default     = null
 }
+
+variable "lambda_alias_name" {
+  description = "Alias API Gateway may invoke. Must match the alias in lambda_invoke_arn."
+  type        = string
+}
