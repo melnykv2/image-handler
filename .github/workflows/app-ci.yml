@@ -1,0 +1,73 @@
+name: app-ci
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "application/**"
+      - ".github/workflows/app-ci.yml"
+      - "mise.toml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [upload-api, processor]
+    defaults:
+      run:
+        working-directory: application
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the pinned tools from mise.toml
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - name: Install the test tools
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint
+        run: |
+            ruff check ${{ matrix.service }}
+            ruff format --check ${{ matrix.service }}
+
+      - name: Unit tests
+        run: pytest -v ${{ matrix.service }}
+
+  image-handler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the pinned tools from mise.toml
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - name: Upstream unit tests
+        working-directory: application/image-handler/image-handler
+        run: npm test
+
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the pinned tools from mise.toml
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Trivy
+        run: trivy fs --scanners vuln,secret --severity HIGH,CRITICAL --exit-code 1 application

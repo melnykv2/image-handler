@@ -107,6 +107,7 @@ def test_duplicate_event_is_idempotent(aws):
     assert table.scan()["Count"] == 1
     assert table.get_item(Key={"image_key": "originals/abc.jpg"})["Item"] == first
 
+
 def test_partial_batch_failure_reports_only_the_bad_message(aws):
     app, s3, _ = aws
     s3.put_object(Bucket=BUCKET, Key="uploads/good.jpg", Body=JPEG)
