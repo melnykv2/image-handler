@@ -1,0 +1,77 @@
+name: release-deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "Environment to release to: dev or prod"
+        required: true
+        type: string
+      image_host:
+        description: "Domain of the image service, used by the smoke test"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: release-${{ inputs.environment }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ENVIRONMENT: ${{ inputs.environment }}
+      IMAGE_HOST: ${{ inputs.image_host }}
+      ARTIFACTS_BUCKET: ${{ vars.ARTIFACTS_BUCKET }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Log in to AWS with OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Publish new versions and shift the traffic
+        shell: bash
+        run: |
+          deployments=()
+          for package in image-handler upload-api processor; do
+            case "$package" in
+              image-handler) function="image-handler-$ENVIRONMENT" ;;
+              *)             function="image-handler-$package-$ENVIRONMENT" ;;
+            esac
+
+            new=$(aws lambda update-function-code --function-name "$function" \
+              --s3-bucket "$ARTIFACTS_BUCKET" --s3-key "releases/$package-$GITHUB_SHA.zip" \
+              --publish --query Version --output text)
+            aws lambda wait published-version-active --function-name "$function" --qualifier "$new"
+            old=$(aws lambda get-alias --function-name "$function" --name live --query FunctionVersion --output text)
+            echo "$function: version $old -> $new"
+            if [[ "$old" == "$new" ]]; then continue; fi
+
+            appspec=$(jq -nc --arg f "$function" --arg old "$old" --arg new "$new" \
+              '{version: 0.0, Resources: [{($f): {Type: "AWS::Lambda::Function",
+                Properties: {Name: $f, Alias: "live", CurrentVersion: $old, TargetVersion: $new}}}]}')
+            revision=$(jq -nc --arg content "$appspec" \
+              '{revisionType: "AppSpecContent", appSpecContent: {content: $content}}')
+            deployments+=("$(aws deploy create-deployment --application-name "$function" \
+              --deployment-group-name live --description "commit $GITHUB_SHA" \
+              --revision "$revision" --query deploymentId --output text)")
+          done
+
+          for id in "${deployments[@]}"; do
+            echo "Waiting for $id"
+            aws deploy wait deployment-successful --deployment-id "$id"
+          done
+
+      - name: Smoke test through CloudFront
+        run: python3 .github/scripts/smoke_test.py
