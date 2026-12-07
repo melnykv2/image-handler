@@ -1,0 +1,69 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "application/**"
+      - ".github/workflows/release.yml"
+      - ".github/workflows/release-deploy.yml"
+      - ".github/scripts/smoke_test.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/app-ci.yml
+
+  build:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the pinned tools from mise.toml
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - name: Build the three packages
+        run: |
+          COMMIT="$GITHUB_SHA" application/image-handler/build.sh
+          (cd application/upload-api && zip -q "$GITHUB_WORKSPACE/build/upload-api-$GITHUB_SHA.zip" app.py)
+          (cd application/processor && zip -q "$GITHUB_WORKSPACE/build/processor-$GITHUB_SHA.zip" app.py validation.py)
+          ls -l build
+
+      - name: Log in to AWS with OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Upload the packages to S3
+        run: aws s3 cp build/ "s3://${{ vars.ARTIFACTS_BUCKET }}/releases/" --recursive --no-progress
+
+  dev:
+    needs: build
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/release-deploy.yml
+    with:
+      environment: dev
+      image_host: img-dev.vadymthebest.com
+
+  prod:
+    needs: dev
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/release-deploy.yml
+    with:
+      environment: prod
+      image_host: img.vadymthebest.com
