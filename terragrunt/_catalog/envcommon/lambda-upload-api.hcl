@@ -41,6 +41,7 @@ inputs = {
   create_package          = false
   s3_existing_package     = dependency.lambda_placeholders.outputs.packages.python
   ignore_source_code_hash = true
+  publish                 = true
 
   logging_log_format                = "JSON"
   cloudwatch_logs_retention_in_days = local.env.log_retention_days
