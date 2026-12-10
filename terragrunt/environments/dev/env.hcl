@@ -17,4 +17,5 @@ locals {
   upload_apigw_throttling_rate_limit   = 2
   upload_apigw_throttling_burst_limit  = 5
   codedeploy_config                    = "CodeDeployDefault.LambdaAllAtOnce"
+  alert_email                          = "melnykv123@gmail.com"
 }
