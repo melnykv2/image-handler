@@ -4,6 +4,7 @@ terraform {
 
 locals {
   env = read_terragrunt_config(find_in_parent_folders("env.hcl")).locals
+  e   = local.env.environment
 }
 
 dependency "upload_queue" {
@@ -16,9 +17,27 @@ dependency "upload_queue" {
   mock_outputs_allowed_terraform_commands = ["validate", "plan"]
 }
 
+dependency "cloudfront" {
+  config_path = "${get_terragrunt_dir()}/../cloudfront"
+
+  mock_outputs = {
+    distribution_id = "EMOCKDISTRIBUTION"
+  }
+  mock_outputs_allowed_terraform_commands = ["validate", "plan"]
+}
+
 inputs = {
-  name        = "image-handler-${local.env.environment}"
-  alert_email = local.env.alert_email
-  queue_name  = dependency.upload_queue.outputs.queue_name
-  dlq_name    = dependency.upload_queue.outputs.dlq_name
+  name            = "image-handler-${local.e}"
+  alert_email     = local.env.alert_email
+  queue_name      = dependency.upload_queue.outputs.queue_name
+  dlq_name        = dependency.upload_queue.outputs.dlq_name
+  distribution_id = dependency.cloudfront.outputs.distribution_id
+  rest_api_names  = ["image-handler-${local.e}", "image-handler-upload-${local.e}"]
+
+  # Timeouts as set in the lambda-*.hcl files: keep them in sync
+  functions = {
+    image-handler = { name = "image-handler-${local.e}", timeout_seconds = 29 }
+    upload-api    = { name = "image-handler-upload-api-${local.e}", timeout_seconds = 10 }
+    processor     = { name = "image-handler-processor-${local.e}", timeout_seconds = 30 }
+  }
 }
