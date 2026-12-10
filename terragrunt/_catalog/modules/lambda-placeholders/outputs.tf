@@ -7,3 +7,13 @@ output "packages" {
     }
   }
 }
+
+output "current_packages" {
+  description = "Package each function is created from, by \"<env>/<package>\""
+  value = {
+    for name, object in aws_s3_object.current : name => {
+      bucket = object.bucket
+      key    = object.key
+    }
+  }
+}
