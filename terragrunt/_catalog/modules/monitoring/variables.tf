@@ -28,3 +28,27 @@ variable "queue_max_age_seconds" {
   type        = number
   default     = 600
 }
+
+variable "functions" {
+  description = "Lambda functions to watch: key => { name, timeout_seconds }."
+  type = map(object({
+    name            = string
+    timeout_seconds = number
+  }))
+}
+
+variable "rest_api_names" {
+  description = "Names of the REST APIs to watch for 5XX errors."
+  type        = list(string)
+}
+
+variable "distribution_id" {
+  description = "ID of the CloudFront distribution to watch."
+  type        = string
+}
+
+variable "error_rate_threshold_percent" {
+  description = "Alarm when this share of calls fails (Lambda) or of responses are 5XX (CloudFront)."
+  type        = number
+  default     = 5
+}

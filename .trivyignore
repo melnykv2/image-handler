@@ -1,3 +1,5 @@
 # CloudFront without WAF
 AWS-0011
+# SNS alarm topics without encryption at rest: accepted. Alarm messages contain no sensitive
+# data and are delivered as plain email anyway.
 AWS-0095
