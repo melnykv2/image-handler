@@ -26,12 +26,22 @@ dependency "cloudfront" {
   mock_outputs_allowed_terraform_commands = ["validate", "plan"]
 }
 
+dependency "dynamodb_images" {
+  config_path = "${get_terragrunt_dir()}/../dynamodb-images"
+
+  mock_outputs = {
+    dynamodb_table_id = "mock-table"
+  }
+  mock_outputs_allowed_terraform_commands = ["validate", "plan"]
+}
+
 inputs = {
   name            = "image-handler-${local.e}"
   alert_email     = local.env.alert_email
   queue_name      = dependency.upload_queue.outputs.queue_name
   dlq_name        = dependency.upload_queue.outputs.dlq_name
   distribution_id = dependency.cloudfront.outputs.distribution_id
+  table_name      = dependency.dynamodb_images.outputs.dynamodb_table_id
   rest_api_names  = ["image-handler-${local.e}", "image-handler-upload-${local.e}"]
 
   # Timeouts as set in the lambda-*.hcl files: keep them in sync

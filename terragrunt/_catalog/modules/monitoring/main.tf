@@ -159,3 +159,13 @@ resource "aws_cloudwatch_metric_alarm" "cloudfront_5xx_rate" {
   alarm_actions       = [aws_sns_topic.alerts.arn]
   ok_actions          = [aws_sns_topic.alerts.arn]
 }
+
+locals {
+  alarm_arns = concat(
+    [aws_cloudwatch_metric_alarm.dlq_not_empty.arn, aws_cloudwatch_metric_alarm.queue_too_old.arn],
+    [for a in aws_cloudwatch_metric_alarm.lambda_error_rate : a.arn],
+    [for a in aws_cloudwatch_metric_alarm.lambda_throttles : a.arn],
+    [for a in aws_cloudwatch_metric_alarm.lambda_duration_p95 : a.arn],
+    [for a in aws_cloudwatch_metric_alarm.api_5xx : a.arn],
+  )
+}
