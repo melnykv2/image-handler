@@ -52,3 +52,8 @@ variable "error_rate_threshold_percent" {
   type        = number
   default     = 5
 }
+
+variable "table_name" {
+  description = "Name of the DynamoDB metadata table."
+  type        = string
+}

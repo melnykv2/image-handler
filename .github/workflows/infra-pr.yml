@@ -97,7 +97,12 @@ jobs:
         run: |
             {
               echo '## Terragrunt plan'
-              echo '<details><summary>Show the plan</summary>'
+              echo
+              echo 'Summary of all units:'
+              echo '```'
+              grep -E ': (Plan: |No changes\.)' plan.txt | sed -E 's/(No changes\.).*/\1/' || echo 'No plan results found.'
+              echo '```'
+              echo '<details><summary>Show the full plan</summary>'
               echo
               echo '```'
               head -c 60000 plan.txt
