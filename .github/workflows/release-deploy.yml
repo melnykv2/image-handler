@@ -75,3 +75,11 @@ jobs:
 
       - name: Smoke test through CloudFront
         run: python3 .github/scripts/smoke_test.py
+
+      - name: Remember this release for rebuilds
+        run: |
+            for package in image-handler upload-api processor; do
+              aws s3 cp --only-show-errors \
+                "s3://$ARTIFACTS_BUCKET/releases/$package-$GITHUB_SHA.zip" \
+                "s3://$ARTIFACTS_BUCKET/current/$ENVIRONMENT/$package.zip"
+            done

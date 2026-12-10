@@ -16,5 +16,6 @@ dependency "s3_artifacts" {
 }
 
 inputs = {
-  bucket_name = dependency.s3_artifacts.outputs.s3_bucket_id
+  bucket_name  = dependency.s3_artifacts.outputs.s3_bucket_id
+  environments = ["dev", "prod"]
 }
