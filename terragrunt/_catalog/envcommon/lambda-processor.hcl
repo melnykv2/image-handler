@@ -39,9 +39,9 @@ dependency "lambda_placeholders" {
   config_path = "${get_terragrunt_dir()}/../../../bootstrap/lambda-placeholders"
 
   mock_outputs = {
-    packages = {
-      python = { bucket = "mock-bucket", key = "placeholders/python.zip" }
-      nodejs = { bucket = "mock-bucket", key = "placeholders/nodejs.zip" }
+    current_packages = {
+      "dev/processor"  = { bucket = "mock-bucket", key = "current/dev/processor.zip" }
+      "prod/processor" = { bucket = "mock-bucket", key = "current/prod/processor.zip" }
     }
   }
   mock_outputs_allowed_terraform_commands = ["validate", "plan"]
@@ -58,7 +58,7 @@ inputs = {
   timeout       = 30
 
   create_package          = false
-  s3_existing_package     = dependency.lambda_placeholders.outputs.packages.python
+  s3_existing_package     = dependency.lambda_placeholders.outputs.current_packages["${local.env.environment}/processor"]
   ignore_source_code_hash = true
   publish                 = true
 
