@@ -1,6 +1,6 @@
-# Module: `budget`
+# Module `budget`
 
-Monthly AWS Budget for the whole account, with email notifications at 80 % and 100 % of actual spend and at 100 % of forecasted spend.
+Monthly AWS Budget, with email alerts at 80 % and 100 % actual, and 100 % forecasted.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

@@ -1,10 +1,6 @@
-# Module: `lambda-release`
+# Module `lambda-release`
 
-Release plumbing for one Lambda function.
-
-- `live` alias. Terraform creates it and then ignores its version: CodeDeploy moves it.
-- CodeDeploy application and deployment group (`CodeDeployDefault.LambdaAllAtOnce` in dev, `LambdaCanary10Percent5Minutes` in prod).
-- Alarm `<function>-live-errors` (any error on the alias within a minute). During a deployment it stops the deployment and rolls back automatically.
+`live` alias, CodeDeploy app and deployment group, and the `live-errors` alarm that triggers automatic rollback.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

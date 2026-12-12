@@ -1,11 +1,6 @@
-# Module: `github-oidc`
+# Module `github-oidc`
 
-GitHub Actions access to AWS via OIDC, without static keys.
-
-- `github-actions-plan`: `ReadOnlyAccess` plus state read and lock-file write. Trusted for pull requests and `main`.
-- `github-actions-apply`: used by jobs in the `dev` and `prod` GitHub environments only.
-
-Both trust policies check the token's `sub` claim. The repository uses GitHub's immutable `sub` format (`owner@id/repo@id`), so `github_repo` contains the numeric IDs.
+GitHub OIDC provider, plus the `github-actions-plan` (read-only) and `github-actions-apply` roles, both trusted by `sub`.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

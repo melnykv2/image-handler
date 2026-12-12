@@ -1,8 +1,6 @@
-# Module: `upload-queue`
+# Module `upload-queue`
 
-Upload pipeline wiring: SQS queue and DLQ (SSE enabled), a queue policy that lets only this bucket send messages, and the S3 event notification for `uploads/`.
-
-Defaults: visibility timeout 180 s (6 × the processor timeout of 30 s), `maxReceiveCount` 5, DLQ retention 14 days.
+Upload queue and DLQ, the queue policy for S3, and the `uploads/` event notification.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

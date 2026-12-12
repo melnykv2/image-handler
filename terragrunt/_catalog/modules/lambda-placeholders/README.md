@@ -1,11 +1,6 @@
-# Module: `lambda-placeholders`
+# Module `lambda-placeholders`
 
-Packages that Lambda functions are created from, in the artifacts bucket.
-
-- `placeholders/python.zip`, `placeholders/nodejs.zip`: minimal handlers.
-- `current/<env>/<package>.zip`: created once with placeholder content, then overwritten by the release workflow after every successful deployment and smoke test. Terraform ignores all later changes (`ignore_changes = all`).
-
-Lambda units use `current/<env>/<package>.zip` with a fixed key, so Terraform never redeploys code, and a rebuilt environment starts with the last tested release (see ADR 0001).
+Placeholder zips, and the `current/<env>/<package>.zip` files that functions are created from. The release overwrites them, and Terraform ignores those changes.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

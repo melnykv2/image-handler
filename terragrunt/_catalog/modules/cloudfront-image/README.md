@@ -1,13 +1,6 @@
-# Module: `cloudfront-image`
+# Module `cloudfront-image`
 
-CloudFront distribution in front of the image REST API.
-
-- Own subdomain with the ACM certificate from `us-east-1`, HTTPS only (HTTP redirects), TLS 1.2+, HTTP/2 and HTTP/3, compression.
-- A CloudFront Function (upstream `apig-request-modifier.js`) normalizes the `Accept` header and filters query strings, so the cache key only contains what changes the image.
-- Cache policy: path + normalized `Accept` + query strings, no cookies. Origin request policy forwards query strings only.
-- Response headers policy with security headers (HSTS, nosniff, frame options, referrer policy).
-- Origin protection: CloudFront adds the API key as the `x-api-key` origin header; the API rejects requests without it (see ADR 0002).
-- Standard logs (v2) delivered to S3, plus additional CloudFront metrics for the dashboard.
+CloudFront in front of the image API: custom domain, HTTPS only, the `Accept`-normalizing function, cache and security-header policies, the `x-api-key` origin header, and logs to S3.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

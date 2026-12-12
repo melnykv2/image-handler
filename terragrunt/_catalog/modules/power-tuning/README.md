@@ -1,6 +1,6 @@
-# Module: `power-tuning`
+# Module `power-tuning`
 
-Temporary measurement tool, applied from a laptop and destroyed afterwards: AWS Lambda Power Tuning (Serverless Application Repository, v4.4.0) plus a copy of the image handler that logs in plain text, because v4.4.0 cannot parse JSON logs. The results are in ADR 0005.
+Temporary AWS Lambda Power Tuning setup (v4.4.0) with a text-logging copy of the image handler. Apply only to measure, then destroy.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

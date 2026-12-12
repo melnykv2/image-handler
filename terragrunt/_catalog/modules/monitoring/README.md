@@ -1,11 +1,6 @@
-# Module: `monitoring`
+# Module `monitoring`
 
-Monitoring for one environment.
-
-- SNS topic with an email subscription (confirm the email after creating it).
-- 14 alarms: Lambda error rate, throttles and p95 duration for each function, API Gateway 5XX for both APIs, CloudFront `5xxErrorRate` (metric in `us-east-1`), DLQ not empty, oldest upload too old. Each alarm description links its runbook in `docs/runbooks/`.
-- A dashboard (CloudFront, API Gateway, Lambda, SQS/DLQ, DynamoDB, alarm status).
-- Saved Logs Insights queries: errors, slowest invocations, cold starts, top transformations, slowest API requests, top paths, top upload clients.
+SNS email alerts, 14 alarms, the dashboard and the saved Logs Insights queries for one environment.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

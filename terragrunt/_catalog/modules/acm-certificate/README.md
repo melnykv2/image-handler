@@ -1,8 +1,6 @@
-# Module: `acm-certificate`
+# Module `acm-certificate`
 
-Wildcard ACM certificate in `us-east-1` (the region CloudFront requires), validated by DNS.
-
-The DNS zone is hosted at Namecheap, outside Terraform, so the module outputs the validation records and waits until they exist. The certificate has `prevent_destroy`: it is created once in `bootstrap/` and never recreated, so the validation record can stay in DNS permanently for automatic renewal.
+Wildcard ACM certificate in `us-east-1` with DNS validation. It has `prevent_destroy`, so its validation record stays valid permanently.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

@@ -1,13 +1,6 @@
-# Module: `rest-api`
+# Module `rest-api`
 
-REST API (regional) with one `{proxy+}` resource and a Lambda proxy integration to a function alias.
-
-- One method (`GET` for images, `POST` for uploads), API key required, usage plan.
-- Binary media types (`*/*` for images) so images are returned as binary.
-- Stage throttling, JSON access logs in CloudWatch, execution logs on errors, X-Ray tracing.
-- Lambda permission scoped to the alias.
-
-Used twice: the image API (behind CloudFront) and the upload API.
+Regional REST API: a `{proxy+}` route to a Lambda alias, API key and usage plan, throttling, JSON access logs and X-Ray.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

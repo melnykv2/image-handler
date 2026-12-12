@@ -1,6 +1,6 @@
-# Module: `sqs-trigger`
+# Module `sqs-trigger`
 
-Event source mapping from the upload queue to the processor's `live` alias: batch size 10, `ReportBatchItemFailures`, and a maximum concurrency equal to the processor's reserved concurrency (so the queue never throttles the function).
+Event source mapping from SQS to the processor alias: batch 10, `ReportBatchItemFailures`, capped concurrency.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

@@ -1,8 +1,6 @@
-# Module: `apigw-account`
+# Module `apigw-account`
 
-Account-wide API Gateway setting: the IAM role API Gateway uses to write execution and access logs to CloudWatch Logs.
-
-There is one such setting per account and region, so it lives in `bootstrap/` and is shared by all environments.
+Account-wide setting: the IAM role that lets API Gateway write logs to CloudWatch.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
