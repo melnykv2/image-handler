@@ -64,7 +64,7 @@ dev and prod use identical unit files; they differ only in `env.hcl`.
    - Needed on a new account only. Otherwise, functions start with the last tested release from `current/<env>/`.
 
 **Destroy:** `terragrunt run --all destroy` in the environment folder.
-- **prod:** first disable `force_destroy` / deletion protection in `env.hcl`.
+- **prod** is protected on purpose: first set `force_destroy = true`, `dynamodb_deletion_protection_enabled = false` and `secret_recovery_window_days = 0` in `env.hcl` (via PR), apply, then destroy.
 - **Rebuilding dev:**
   - delete the `img-dev` CNAME first, or CloudFront fails with `CNAMEAlreadyExists`,
   - then add it again with the new address,
@@ -108,29 +108,28 @@ These records are given to the mentor / DNS owner (here: added by hand in Namech
 
 ## Costs (per month)
 
-The estimate was made with the [AWS Pricing Calculator](https://calculator.aws) (`us-east-1`). Estimate: [calculator.aws/#/estimate?id=20f19494…](https://calculator.aws/#/estimate?id=20f19494e821178d329440d3dc59cb17a211a293)
+Estimated with the **AWS Pricing Calculator** (`us-east-1`, list prices; only Lambda's free tier is applied by the calculator). Exported estimates: [prod](docs/costs/aws-estimate-prod.csv), [dev](docs/costs/aws-estimate-dev.csv).
 
 Assumptions:
+- **prod:** 1 M image requests, 85 % cache hits (150 k reach Lambda), 60 GB transfer, 5 k uploads.
 - **dev:** 10 k image requests, 1 GB transfer, 100 uploads.
-- **prod:** 1 M image requests, 85 % cache hits, 60 GB transfer, 5 k uploads.
 
 | Service | dev | prod |
 |---|---|---|
-| CloudFront | $0.12 | $7.30 |
-| CloudWatch (alarms, metrics, logs, dashboard) | $8.41 | $8.60 |
-| X-Ray | $0.07 | $0.75 |
+| CloudWatch (20 alarm metrics, 8 metrics, 1 dashboard, logs) | $7.41 | $7.73 |
+| CloudFront | $0.10 | $6.10 |
 | API Gateway | $0.02 | $0.54 |
-| Secrets Manager | $0.41 | $0.41 |
-| S3 | $0.01 | $0.16 |
-| DynamoDB | $0.03 | $0.03 |
+| Secrets Manager | $0.40 | $0.41 |
+| S3 | $0.01 | $0.17 |
+| X-Ray | $0.01 | $0.15 |
+| Lambda (compute covered by the free tier) | $0.00 | $0.03 |
 | SQS | $0.00 | $0.01 |
-| Lambda (free tier covers it) | $0.00 | $0.00 |
-| **Total** | **$9.07** | **$17.80** |
+| DynamoDB | $0.00 | $0.00 |
+| **Total** | **$7.93** | **$15.13** |
 
-- CloudWatch dominates both environments: alarms, custom metrics and the dashboard cost the same regardless of traffic.
-- The real bill is lower: the first 3 CloudWatch dashboards per account are free (−$3), and the always-free tier also covers CloudFront.
-- Actual spend so far was $1.21, covered by credits.
-- The budget is $15/month, with alerts at 80 %, 100 % and 100 % forecast.
+- **dev is about 93 % CloudWatch,** a fixed cost even without traffic. That's why dev is destroyed when not in use.
+- **The real bill is lower:** the first 3 dashboards per account are free (−$3 per environment), and the always-free tier covers CloudFront at this volume.
+- **Actual spend so far** was $1.21, covered by credits. The budget is $15/month, with alerts at 80 %, 100 % and 100 % forecast.
 
 ## CloudFront invalidation
 
