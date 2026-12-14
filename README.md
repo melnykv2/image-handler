@@ -45,6 +45,8 @@ dev and prod use identical unit files; they differ only in `env.hcl`.
 
 ## Setup from scratch
 
+For day-to-day deploy, test and clean-up after bootstrap, see [Deploy and test](docs/deploy-and-test.md).
+
 1. **Tools and credentials:** run `mise install`, and configure AWS CLI credentials with admin rights.
 2. **Bootstrap** (once per account):
    ```bash
@@ -162,6 +164,7 @@ This is a manual step, deliberately not part of the release: invalidating on eve
 
 ## Further documentation
 
+- [Deploy and test](docs/deploy-and-test.md): step by step, from deploy to upload, transformed images and clean-up
 - [ADRs](docs/adr/)
 - [Runbooks](docs/runbooks/), one per alarm type
 - module READMEs in `terragrunt/_catalog/modules/*/`
